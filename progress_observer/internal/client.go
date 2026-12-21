@@ -74,6 +74,10 @@ func (p *ProviderClient) GetCids(ctx context.Context, startCid cid.Cid, depth in
 		return nil, err
 	}
 
+	return p.collectCids(ctx, id, depth)
+}
+
+func (p *ProviderClient) collectCids(ctx context.Context, id cid.Cid, depth int) ([]cid.Cid, error) {
 	// Load the synced advertisement from local store.
 	ad, err := p.store.getAdvertisement(ctx, id)
 	if err != nil {
@@ -83,7 +87,7 @@ func (p *ProviderClient) GetCids(ctx context.Context, startCid cid.Cid, depth in
 	results := make([]cid.Cid, 0, depth)
 	results = append(results, id)
 	if ad.PreviousID == nil {
-		return nil, nil
+		return results, nil
 	}
 	currId := ad.PreviousID.(cidlink.Link).Cid
 
